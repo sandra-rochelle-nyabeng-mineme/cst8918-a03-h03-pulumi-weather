@@ -1,0 +1,10 @@
+config:
+  azure-native:location: canadacentral
+  cst8918-a03-infra:appPath: ../
+  cst8918-a03-infra:containerPort: "80"
+  cst8918-a03-infra:publicPort: "80"
+  cst8918-a03-infra:cpu: "1"
+  cst8918-a03-infra:memory: "2"
+  cst8918-a03-infra:prefixName: "cst8918a03nyab0008"
+  cst8918-a03-infra:imageTag: "v0.1.0"
+  cst8918-a03-infra:WEATHER_API_KEY: "fc0f2be212c13d44123adf1f5246feb2"
