@@ -1,9 +1,11 @@
 .git
 .gitignore
 node_modules
-infrastructure/node_modules
-infrastructure/.pulumi
+build
+.dockerignore
+README.md
+*.md
 .vscode
-.env
-README*.md
-system-architecture.png
+.idea
+.DS_Store
+infrastructure/

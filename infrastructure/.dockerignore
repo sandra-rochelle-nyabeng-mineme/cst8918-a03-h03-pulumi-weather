@@ -1,0 +1,11 @@
+.git
+.gitignore
+node_modules
+build
+.dockerignore
+README.md
+*.md
+.vscode
+.idea
+.DS_Store
+infrastructure/

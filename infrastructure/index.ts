@@ -43,7 +43,7 @@ const resourceGroup = new resources.ResourceGroup(`${prefixName}-rg`);
 // Create a managed Redis Cache
 const redisCache = new redis.Redis(`${prefixName}-redis`, {
   name: `${prefixName}-weather-cache`,
-  location: resourceGroup.location, // ou config.require("azure-native:location") si tu veux
+  location: "canadacentral", // ou config.require("azure-native:location") si tu veux
   resourceGroupName: resourceGroup.name,
   enableNonSslPort: true,
   minimumTlsVersion: "1.2",
@@ -108,6 +108,7 @@ const image = new dockerBuild.Image(`${prefixName}-image`, {
   // For speed/stability on Windows, build only amd64 (faster than multi-arch)
   platforms: ["linux/amd64"],
   push: true,
+ 
   registries: [
     {
       address: registry.loginServer,
