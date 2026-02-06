@@ -1,4 +1,7 @@
 import * as pulumi from "@pulumi/pulumi";
+import * as redis from "@pulumi/azure-native/redis";
+
+
 
 import * as resources from "@pulumi/azure-native/resources";
 import * as containerregistry from "@pulumi/azure-native/containerregistry";
@@ -10,6 +13,8 @@ import * as dockerBuild from "@pulumi/docker-build";
 // Load configuration
 // -------------------------
 const config = new pulumi.Config();
+
+
 
 const appPath = config.require("appPath"); // expected: ../
 const prefixName = config.require("prefixName"); // e.g. cst8918-a03-nyab0008
@@ -23,14 +28,46 @@ const publicPort = config.requireNumber("publicPort"); // 80
 const cpu = config.requireNumber("cpu"); // 1
 const memory = config.requireNumber("memory"); // 2
 
+
+
 // NOTE: Part One (A03) uses plaintext secret per README.
 // We'll secure it in H03.
-const WEATHER_API_KEY = config.get("WEATHER_API_KEY") ?? "<your-secret-key>";
+//const WEATHER_API_KEY = config.get("WEATHER_API_KEY") ?? "<your-secret-key>";
 
 // -------------------------
 // Resource Group
 // -------------------------
 const resourceGroup = new resources.ResourceGroup(`${prefixName}-rg`);
+
+
+// Create a managed Redis Cache
+const redisCache = new redis.Redis(`${prefixName}-redis`, {
+  name: `${prefixName}-weather-cache`,
+  location: resourceGroup.location, // ou config.require("azure-native:location") si tu veux
+  resourceGroupName: resourceGroup.name,
+  enableNonSslPort: true,
+  minimumTlsVersion: "1.2",
+  redisConfiguration: {
+    maxmemoryPolicy: "allkeys-lru",
+  },
+  sku: {
+    name: "Basic",
+    family: "C",
+    capacity: 0,
+  },
+});
+
+
+const redisAccessKey = redis
+  .listRedisKeysOutput({
+    name: redisCache.name,
+    resourceGroupName: resourceGroup.name,
+  })
+  .apply((keys) => keys.primaryKey);
+
+const redisConnectionString =
+  pulumi.interpolate`rediss://:${redisAccessKey}@${redisCache.hostName}:${redisCache.sslPort}`;
+
 
 // -------------------------
 // Container Registry (ACR)
@@ -111,8 +148,12 @@ const containerGroup = new containerinstance.ContainerGroup(`${prefixName}-conta
         },
         {
           name: "WEATHER_API_KEY",
-          value: WEATHER_API_KEY,
+          value: config.requireSecret("weatherApiKey"),
         },
+        {
+  name: "REDIS_URL",
+  value: redisConnectionString,
+},
       ],
       resources: {
         requests: {
