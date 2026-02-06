@@ -1,0 +1,9 @@
+.git
+.gitignore
+node_modules
+infrastructure/node_modules
+infrastructure/.pulumi
+.vscode
+.env
+README*.md
+system-architecture.png
